@@ -1,30 +1,8 @@
 
-
-class WeightLogo extends HTMLElement {
-    static observedAttributes = ["position", "size"];
-    constructor() {
-        super();
-        const shadow = this.attachShadow({ mode: "open" });
-        shadow.innerHTML = `
-        <style>
-            :host {
-                    display: flex;
-                    justify-content: center;
-                    margin: auto;
-            }
-        </style>
-        // contents
-        `;
-    }
-
-}
-customElements.define("weight-logo", WeightLogo);
-
-
 // check if the html is loaded
 document.addEventListener('DOMContentLoaded', () => {
 
-    const buttons = document.querySelectorAll("button");
+    const buttons = document.querySelectorAll("button.rounded");
 
     buttons.forEach(button => {
 

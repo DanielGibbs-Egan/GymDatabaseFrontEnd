@@ -12,11 +12,11 @@ let connection = mysql.createPool({
     multipleStatements: true
 });
 
-async function get_userdata(username, password) {
+async function get_userdata(username) {
     const [users, fields] = await connection.query(`
         SELECT * FROM USER
-        WHERE Username = '${username}';
-    `);
+        WHERE Username = ?;
+    `, [username]);
     return users;
 }
 
@@ -24,9 +24,9 @@ async function register_user(username, password) {
     const [users, fields] = await connection.query(`
         INSERT 
         INTO 
-        USER    (Username,      Password     )
-        VALUES  ('${username}', '${password}');
-    `);
+        USER    (Username, Password)
+        VALUES  (?, ?);
+    `, [username, password]);
     return true;
 }
 
@@ -67,8 +67,6 @@ const request_functions = {
         if (user == undefined)
             return 2; // 2: user doesn't exist
 
-        console.log(`${JSON.stringify(user)}`);
-
         console.log(`user exists: ${JSON.stringify(user.Username)}`);
 
         if (req.body.password != user.Password)
@@ -78,7 +76,7 @@ const request_functions = {
     },
 }; 
 
-app.put('/', async (req, res) => {
+app.put('/authentication', async (req, res) => {
     console.log(`${req.body.req_type}[ username: ${req.body.username}, pass: ${req.body.password} ]`);
     const request_finish_code = await request_functions[req.body.req_type](req);
     res.send(JSON.stringify({ code: request_finish_code }));
