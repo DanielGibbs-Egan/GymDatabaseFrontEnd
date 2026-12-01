@@ -33,7 +33,22 @@ async function register_user(username, password) {
     return true;
 }
 
-const request_functions = {
+async function getRanking() {
+
+    const [ranking, fields] = await connection.query(`
+        SELECT UserID, SUM(Score) as TotalScore
+        FROM RANKING
+        GROUP BY UserID
+        ORDER BY TotalScore DESC
+        LIMIT 15;
+        `);
+
+    console.log(ranking);
+
+    return ranking;
+}
+
+const authentication_functions = {
     signup: async (req) => {
         const [user] = await get_userdata(req.body.username);
 
@@ -59,17 +74,31 @@ const request_functions = {
             return 3; // 3: password is incorrect
 
         return 0;
-    },
+    }
 }; 
+
+const ranking_functions = {
+    everyone: async (req) => {
+        const rankings = getRanking();
+        return rankings;
+    }
+};
+
+app.put('/rankings', async (req, res) => {
+    const rankings = await ranking_functions[req.body.req_type](req);
+    res.send(JSON.stringify({ "rankings": rankings }));
+});
 
 app.put('/authentication', async (req, res) => {
     console.log(`${req.body.req_type}[ username: ${req.body.username}, pass: ${req.body.password} ]`);
-    const request_finish_code = await request_functions[req.body.req_type](req);
+    const request_finish_code = await authentication_functions[req.body.req_type](req);
     res.send(JSON.stringify({ code: request_finish_code }));
 });
 
 app.listen(port, () => {
-    console.log(`Example app listening on port ${port}`);
+    console.log(`Gym App listening on port ${port}`);
 });
 
-await connection.end();
+process.on("exit", () => {
+    connection.end();
+});

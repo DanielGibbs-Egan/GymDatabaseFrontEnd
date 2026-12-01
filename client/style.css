@@ -34,13 +34,32 @@ img.logo {
 }
 
 #rank_entry {
-	border: none;
-	background-color: #161616;
+	border: solid;
+	border-width: 0;
+	border-bottom-width: 2px;
+	border-color: #161616;
 	height: 10%;
 	width: 100%;
 	display: flex;
-	border-radius: 3vh;
+	justify-content: center;
 }
+	#rank_entry > * {
+		height: 100%;
+		font-weight: bold;
+		color: #FFFFFF;
+		display: flex;
+		align-items: center;
+	}
+	#rank_entry > #username {
+		width: 75%;
+		background-position-x: 15%;
+	}
+
+	#rank_entry > #score {
+		width: 15%;
+		background-position-x: 80%;
+		justify-content: right;
+	}
 
 textarea.password {
 	-webkit-text-security: disc;
