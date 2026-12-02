@@ -21,6 +21,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 break;
             default:
                 console.log("Success!");
+
+                if (typeof (Storage) != "undefined") {
+                    localStorage.setItem("username", username.value);
+                    localStorage.setItem("password", password.value);
+                }
+
                 window.location.href = "Homescreen.html";
                 break;
         }

@@ -18,7 +18,7 @@ let connection = await mysql.createConnection({
 async function get_userdata(username) {
     const [users, fields] = await connection.query(`
         SELECT * FROM USER
-        WHERE Username = ?;
+        WHERE Name = ?;
     `, [username]);
     return users;
 }
@@ -27,25 +27,10 @@ async function register_user(username, password) {
     const [users, fields] = await connection.query(`
         INSERT 
         INTO 
-        USER    (Username, Password)
+        USER    (Name, Password)
         VALUES  (?, ?);
     `, [username, password]);
     return true;
-}
-
-async function getRanking() {
-
-    const [ranking, fields] = await connection.query(`
-        SELECT UserID, SUM(Score) as TotalScore
-        FROM RANKING
-        GROUP BY UserID
-        ORDER BY TotalScore DESC
-        LIMIT 15;
-        `);
-
-    console.log(ranking);
-
-    return ranking;
 }
 
 const authentication_functions = {
@@ -78,14 +63,66 @@ const authentication_functions = {
 }; 
 
 const ranking_functions = {
-    everyone: async (req) => {
-        const rankings = getRanking();
+    user_filter: async (req) => {
+
+        const [rankings, fields] = await connection.query(`
+        SELECT Name, SUM(Score) as TotalScore
+        FROM RANKING as R
+        JOIN  
+        USER as U
+        ON U.UserID = R.UserID
+        GROUP BY R.UserID
+        ORDER BY TotalScore DESC
+        LIMIT 15;
+        `);
+
         return rankings;
+
+    },
+    gym_filter: async (req) => {
+
+        const [rankings, fields] = await connection.query(`
+        SELECT Name, SUM(Score) as TotalScore
+        FROM RANKING as R
+        JOIN  
+        GYM as G
+        ON G.GymID = R.GymID
+        GROUP BY R.GymID
+        ORDER BY TotalScore DESC
+        LIMIT 15;
+        `);
+
+        return rankings;
+
+    },
+    personal_filter: async (req) => {
+
+        const [rankings, fields] = await connection.query(`
+        SELECT Name, Score as TotalScore
+        FROM RANKING as R
+        JOIN  
+        GYM as G
+        ON G.GymID = R.GymID
+        WHERE EXISTS (
+            SELECT 1 
+            FROM USER as U
+            WHERE U.Name = ?
+            AND U.UserID = R.UserID
+        )
+        ORDER BY TotalScore DESC
+        LIMIT 15;
+        `, [req.body.username]);
+
+        console.log(req.body.username);
+
+        return rankings;
+
     }
 };
 
 app.put('/rankings', async (req, res) => {
-    const rankings = await ranking_functions[req.body.req_type](req);
+    console.log(req.body.filter_type);
+    const rankings = await ranking_functions[req.body.filter_type](req);
     res.send(JSON.stringify({ "rankings": rankings }));
 });
 

@@ -1,13 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const usernames = document.getElementsByClassName("username");
-    const passwords = document.getElementsByClassName("password");
+    const username = document.getElementsByClassName("username")[0];
+    const password = document.getElementsByClassName("password")[0];
+    const button = document.getElementsByTagName("button")[0];
 
-    const buttons = document.getElementsByTagName("button");
-    buttons[0].addEventListener('click', async (event) => {
+    button.addEventListener('click', async (event) => {
         const response = await fetch("http://localhost:3000/authentication", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: `{"req_type": "login", "username": "${usernames[0].value}", "password": "${passwords[0].value}"}`
+            body: `{"req_type": "login", "username": "${username.value}", "password": "${password.value}"}`
         });
         const result = await response.json();
         switch (result.code) {
@@ -19,6 +19,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 break;
             default:
                 console.log("Success!");
+
+                if (typeof (Storage) != "undefined") {
+                    localStorage.setItem("username", username.value);
+                    localStorage.setItem("password", password.value);
+                }
+
                 window.location.href = "Homescreen.html";
                 break;
         }
