@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
 
     try {
+
         const response = await fetch("http://localhost:3000/statistics");
 
         if (!response.ok) {
@@ -10,7 +11,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const result = await response.json();
 
         // Display community statistics
-        document.getElementById("total-users").textContent =
+        document.getElementById("total-users").textContent = 
             result.TotalUsers;
 
         document.getElementById("total-gyms").textContent =

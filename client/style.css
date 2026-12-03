@@ -258,37 +258,35 @@ button.menu {
 		background-color: #111111;
 	}
 
-	button.rounded {
-		/* appearance */
-		border: none;
-		border-radius: 4vh;
-		box-shadow: none;
-		background-color: #555555;
-		color: #FFFFFF;
-		font-size: 180%;
-		font-family: Arial, Helvetica, sans-serif;
-		font-weight: bold;
-		/* size */
-		width: 40%;
-		aspect-ratio: 5 / 2;
-		/* location */
-		margin-left: 30%;
-		margin-top: 5%;
+button.rounded {
+	/* appearance */
+	outline-style: none;
+	outline-color: #555555;
+	border-style: none;
+	border-radius: 4vh;
+	box-shadow: none;
+	background-color: #555555;
+	color: #FFFFFF;
+	font-size: 180%;
+	font-family: Arial, Helvetica, sans-serif;
+	font-weight: bold;
+	/* size */
+	width: 40%;
+	aspect-ratio: 5 / 2;
+	/* location */
+	margin-left: 30%;
+	margin-top: 5%;
+}
+
+	button.rounded:hover {
+		outline-style: solid;
+		background-color: #444444;
 	}
 
-		button.rounded:hover {
-			border: solid;
-			border-color: #555555;
-			background-color: #444444;
-		}
+	button.rounded:active {
+		outline-color: #333333;
+	}
 
-		button.rounded.press {
-			border-color: #333333;
-		}
-
-		button.rounded.leave {
-			border-color: #444444;
-		}
 
 /* Home Screen */
 

@@ -25,10 +25,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     localStorage.setItem("username", usernames[0].value);
                     localStorage.setItem("password", passwords[0].value);
                 }
-               /* if (typeof (Storage) != "undefined") {
-                    localStorage.setItem("username", username.value);
-                    localStorage.setItem("password", password.value);
-                }*/
 
                 window.location.href = "Homescreen.html";
                 break;

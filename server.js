@@ -1,0 +1,329 @@
+import express from 'express';
+import cors from 'cors';
+import mysql from 'mysql2/promise';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// get server location
+const file = fileURLToPath(import.meta.url);
+const directory = path.dirname(file);
+// host the entire client from the server
+app.use(express.static(path.join(directory, 'client')));
+
+const port = process.env.port || 3000;
+
+const connection = mysql.createPool({
+    host: "localhost",
+    user: "root",
+    password: "1029",
+    database: "application"
+});
+
+// Get a user from the DB
+async function get_userdata(username) {
+    const [users] = await connection.query(`
+        SELECT * FROM USER
+        WHERE Name = ?;
+    `, [username]);
+
+    return users;
+}
+
+// Insert a new user
+async function register_user(username, password) {
+    await connection.query(`
+        INSERT INTO USER (Name, Password)
+        VALUES (?, ?);
+    `, [username, password]);
+}
+
+// Sign up / Login
+const authentication_functions = {
+
+    signup: async (req) => {
+        const [user] = await get_userdata(req.body.username);
+
+        if (user != undefined)
+            return 2; // User already exists
+
+        await register_user(
+            req.body.username,
+            req.body.password
+        );
+
+        return 0; // Success
+    },
+
+    login: async (req) => {
+        const [user] = await get_userdata(req.body.username);
+
+        if (user == undefined)
+            return 2; // User doesn't exist
+
+        if (req.body.password !== user.Password)
+            return 3; // Incorrect password
+
+        return 0; // Success
+    }
+};
+
+// Rank user/gym/personal by total score
+const ranking_functions = {
+    user_filter: async (req) => {
+
+        const [rankings] = await connection.query(`
+        SELECT Name, SUM(Score) as TotalScore
+        FROM RANKING as R
+        JOIN  
+        USER as U
+        ON U.UserID = R.UserID
+        GROUP BY R.UserID
+        ORDER BY TotalScore DESC
+        LIMIT 15;
+        `);
+
+        return rankings;
+
+    },
+
+    gym_filter: async (req) => {
+
+        const [rankings] = await connection.query(`
+        SELECT Name, SUM(Score) as TotalScore
+        FROM RANKING as R
+        JOIN  
+        GYM as G
+        ON G.GymID = R.GymID
+        GROUP BY R.GymID
+        ORDER BY TotalScore DESC
+        LIMIT 15;
+        `);
+
+        return rankings;
+
+    },
+
+    personal_filter: async (req) => {
+
+        const [rankings] = await connection.query(`
+        SELECT Name, Score as TotalScore
+        FROM RANKING as R
+        JOIN  
+        GYM as G
+        ON G.GymID = R.GymID
+        WHERE EXISTS (
+            SELECT 1 
+            FROM USER as U
+            WHERE U.Name = ?
+            AND U.UserID = R.UserID
+        )
+        ORDER BY TotalScore DESC
+        LIMIT 15;
+        `, [req.body.username]);
+
+        return rankings;
+
+    }
+};
+
+// Community Stats
+app.get('/statistics', async (req, res) => {
+
+    const [statistics] = await connection.query(`
+        SELECT
+            (SELECT COUNT(*) FROM USER) AS TotalUsers,
+            (SELECT COUNT(*) FROM GYM) AS TotalGyms,
+            SUM(Score) AS TotalPoints,
+            AVG(Score) AS AverageScore,
+            MAX(Score) AS HighestScore
+        FROM RANKING;
+    `);
+
+    res.json(statistics[0]);
+});
+
+// Leaderboard Rankings
+app.put('/rankings', async (req, res) => {
+    try {
+        const filter = req.body.filter_type;
+        if (!Object.hasOwn(ranking_functions, filter)) {
+            return res.status(400).json({
+                error: "Invalid ranking filter."
+            });
+        }
+        const rankings = await ranking_functions[filter](req);
+        res.json({ rankings: rankings });
+    } catch (error) {
+        console.error("Ranking error:", error);
+        res.status(500).json({
+            error: "Unable to retrieve rankings."
+        });
+    }
+});
+
+// User Authentication
+app.put('/authentication', async (req, res) => {
+    try {
+        const requestType = req.body.req_type;
+
+        if (!Object.hasOwn(authentication_functions, requestType)) {
+            return res.status(400).json({
+                code: 1,
+                error: "Invalid authentication request."
+            });
+        }
+        if (!req.body.username || !req.body.password) {
+            return res.status(400).json({
+                code: 1,
+                error: "Username and password are required."
+            });
+        }
+
+        const request_finish_code =
+            await authentication_functions[requestType](req);
+
+        res.json({ code: request_finish_code });
+
+    } catch (error) {
+        console.error("Authentication error:", error);
+        res.status(500).json({
+            code: 1,
+            error: "Authentication failed."
+        });
+    }
+});
+
+// Update a users name
+app.put('/profile', async (req, res) => {
+    try {
+        const { username, password, newUsername } = req.body;
+
+        // Validate the new username
+        if (typeof newUsername !== "string" ||
+            !newUsername.trim() || newUsername.length > 16) {
+
+            return res.status(400).json({
+                error: "Invalid username."
+            });
+        }
+
+        // Verify the current user
+        const [user] = await get_userdata(username);
+
+        if (!user || user.Password !== password) {
+            return res.status(401).json({
+                error: "Invalid credentials."
+            });
+        }
+
+        // Check if the new username already exists
+        const [existingUser] = await get_userdata(newUsername);
+
+        if (existingUser) {
+            return res.status(400).json({
+                error: "Username already exists."
+            });
+        }
+
+        // Update the user's name
+        const [result] = await connection.query(`
+            UPDATE USER
+            SET Name = ?
+            WHERE UserID = ?;
+        `, [newUsername, user.UserID]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: "User not found."
+            });
+        }
+
+        res.json({ code: 0 });
+
+    } catch (error) {
+        console.error("Update error:", error.code);
+
+        res.status(500).json({
+            error: "Unable to update username."
+        });
+    }
+});
+
+// Delete a user account
+app.delete('/profile', async (req, res) => {
+
+    let db;
+
+    try {
+        const { username, password } = req.body;
+
+        db = await connection.getConnection();
+
+        await db.beginTransaction();
+
+        // Verify and lock the user record
+        const [users] = await db.query(`
+            SELECT UserID, Password
+            FROM USER
+            WHERE Name = ?
+            FOR UPDATE;
+        `, [username]);
+
+        const user = users[0];
+
+        if (!user || user.Password !== password) {
+
+            await db.rollback();
+
+            return res.status(401).json({
+                error: "Invalid credentials."
+            });
+        }
+
+        // Delete the user ranking records
+        await db.query(`
+            DELETE FROM RANKING
+            WHERE UserID = ?;
+        `, [user.UserID]);
+
+        // Delete the user account
+        await db.query(`
+            DELETE FROM USER
+            WHERE UserID = ?;
+        `, [user.UserID]);
+
+        await db.commit();
+
+        res.json({ code: 0 });
+
+    } catch (error) {
+
+        if (db) {
+            await db.rollback();
+        }
+
+        console.error("Delete error:", error.code);
+
+        res.status(500).json({
+            error: "Unable to delete account."
+        });
+
+    } finally {
+        if (db) {
+            db.release();
+        }
+    }
+});
+
+
+app.listen(port, () => {
+    console.log(`Gym App listening on port ${port}`);
+});
+
+process.on("exit", () => {
+    connection.end();
+});

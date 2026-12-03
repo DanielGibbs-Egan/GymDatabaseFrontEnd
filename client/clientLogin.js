@@ -22,13 +22,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 })
             });
 
-            const result = await response.json();
 
             // Check for server errors
             if (!response.ok) {
                 alert(result.error || "Login failed!");
                 return;
             }
+
+            const result = await response.json();
 
             switch (result.code) {
                 case 2:
@@ -46,7 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         localStorage.setItem("username", username.value);
                         localStorage.setItem("password", password.value);
                     }
-
+                    
                     window.location.href = "Homescreen.html";
                     break;
 
