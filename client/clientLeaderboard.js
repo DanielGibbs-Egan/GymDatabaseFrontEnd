@@ -78,12 +78,27 @@ async function updateLeaderboard(filter)
 
 // check if the html is loaded
 document.addEventListener('DOMContentLoaded', async () => {
-    await updateLeaderboard("user_filter");
+
+    updateLeaderboard("user_filter");
+
+    let current = document.getElementById("user_filter");
+    current.classList.add("selected");
 
     const filterButtons = document.getElementsByClassName("filter")
     for (const button of filterButtons) {
         button.addEventListener("click", async () => {
-            await updateLeaderboard(button.id);
+
+            if (button.disabled) return;
+
+            updateLeaderboard(button.id);
+
+            current.classList.remove("selected");
+            current.disabled = false;
+
+            current = button;
+
+            current.classList.add("selected");
+            button.disabled = true;
         });
     }
 });

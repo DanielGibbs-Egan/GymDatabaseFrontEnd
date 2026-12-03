@@ -32,7 +32,6 @@ img.logo {
 	border-width: 0;
 	border-bottom-width: 2px;
 	border-color: #000000;
-	background-color: #111111;
 	height: 50vh;
 	align-self: center;
 	margin: 2vh;
@@ -42,11 +41,11 @@ img.logo {
 }
 
 #filterbar {
-	height: 8%;
+	height: 5vh;
 	width: 100%;
 	background-color: #222222;
-	overflow: auto;
 	display: flex;
+	flex-direction: row;
 }
 
 #list {
@@ -62,14 +61,14 @@ img.logo {
 	border-width: 0;
 	border-bottom-width: 2px;
 	border-color: #161616;
-	height: 8%;
+	height: 5vh;
 	width: 100%;
 	display: flex;
 	justify-content: center;
 }
 	#rank_entry > * {
 		height: 100%;
-		font-size: 150%;
+		font-size: 2.5vh;
 		font-weight: bold;
 		color: #FFFFFF;
 		display: flex;
@@ -131,21 +130,20 @@ button.menu {
 	background-color: #222222;
 	align-self: center;
 	aspect-ratio: 1 / 1;
-	border-radius: 30%;
+	border-radius: 2vh;
 	height: 100%;
 	background-size: 100%;
 	background-position: center;
 	background-repeat: no-repeat;
 }
+button.menu.filter {
+	border-radius: 1.5vh;
+}
 
-	button.menu.selected {
-		height: 110%;
-		background-color: #7C1717;
-	}
 
 	button.menu#gym_filter {
 		background-size: 65%;
-		background-image: url("../icons/GymIcon.svg");
+		background-image: url("../icons/BuildingIcon.svg");
 	}
 	button.menu#user_filter {
 		background-size: 65%;
@@ -189,16 +187,31 @@ button.menu#weight {
 button.menu:hover {
 	background-color: #606060;
 }
-button.menu.selected:hover {
-	background-color: #842323;
-}
-
 button.menu:active {
 	background-color: #444444;
 	border-width: 0.3vh;
 }
+
+button.menu.selected {
+	height: 110%;
+	background-color: #7C1717;
+}
+button.menu.selected:hover {
+	background-color: #842323;
+}
 button.menu.selected:active {
 	background-color: #6C1010;
+}
+button.menu.selected.filter {
+	height: 100%;
+	background-color: #171717;
+}
+button.menu.selected.filter:hover {
+	background-color: #333333;
+}
+
+button.menu.selected.filter:active {
+	background-color: #111111;
 }
 
 button.rounded {
