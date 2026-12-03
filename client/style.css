@@ -26,7 +26,7 @@ img.logo {
 	border: solid;
 	border-width: 0;
 	border-bottom-width: 2px;
-	border-color: #00000044;
+	border-color: #000000;
 	background-color: #111111;
 	height: 45%;
 	align-self: center;
@@ -136,7 +136,7 @@ button.menu {
 	}
 
 	button.menu#gym_filter {
-		background-size: 60%;
+		background-size: 65%;
 		background-image: url("../icons/GymIcon.svg");
 	}
 	button.menu#user_filter {

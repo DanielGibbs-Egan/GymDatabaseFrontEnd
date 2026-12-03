@@ -16,7 +16,7 @@ let connection = await mysql.createConnection({
 });
 
 async function get_userdata(username) {
-    const [users, fields] = await connection.query(`
+    const [users, info] = await connection.query(`
         SELECT * FROM USER
         WHERE Name = ?;
     `, [username]);
@@ -24,13 +24,13 @@ async function get_userdata(username) {
 }
 
 async function register_user(username, password) {
-    const [users, fields] = await connection.query(`
+    const [users, info] = await connection.query(`
         INSERT 
         INTO 
         USER    (Name, Password)
         VALUES  (?, ?);
     `, [username, password]);
-    return true;
+    return;
 }
 
 const authentication_functions = {
@@ -40,11 +40,13 @@ const authentication_functions = {
         if (user != undefined)
             return 2; // 2: user exists
 
-        console.log(`username is unique: ${req.body.username}`);
-
-        await register_user(req.body.username, req.body.password);
-            
-        console.log(`added user: ${req.body.username}`);
+        await connection.query(`
+            INSERT 
+            INTO 
+            USER    (Name, Password)
+            VALUES  (?, ?);
+        `, [req.body.username, req.body.password]);
+          
         return 0;
     },
     login: async (req) => {
@@ -52,8 +54,6 @@ const authentication_functions = {
 
         if (user == undefined)
             return 2; // 2: user doesn't exist
-
-        console.log(`user exists: ${JSON.stringify(user.Username)}`);
 
         if (req.body.password != user.Password)
             return 3; // 3: password is incorrect
@@ -65,7 +65,7 @@ const authentication_functions = {
 const ranking_functions = {
     user_filter: async (req) => {
 
-        const [rankings, fields] = await connection.query(`
+        const [rankings, info] = await connection.query(`
         SELECT Name, SUM(Score) as TotalScore
         FROM RANKING as R
         JOIN  
@@ -81,7 +81,7 @@ const ranking_functions = {
     },
     gym_filter: async (req) => {
 
-        const [rankings, fields] = await connection.query(`
+        const [rankings, info] = await connection.query(`
         SELECT Name, SUM(Score) as TotalScore
         FROM RANKING as R
         JOIN  
@@ -97,7 +97,7 @@ const ranking_functions = {
     },
     personal_filter: async (req) => {
 
-        const [rankings, fields] = await connection.query(`
+        const [rankings, info] = await connection.query(`
         SELECT Name, Score as TotalScore
         FROM RANKING as R
         JOIN  
@@ -113,21 +113,19 @@ const ranking_functions = {
         LIMIT 15;
         `, [req.body.username]);
 
-        console.log(req.body.username);
-
         return rankings;
 
     }
 };
 
+/* Client Event Listeners */
+
 app.put('/rankings', async (req, res) => {
-    console.log(req.body.filter_type);
     const rankings = await ranking_functions[req.body.filter_type](req);
     res.send(JSON.stringify({ "rankings": rankings }));
 });
 
 app.put('/authentication', async (req, res) => {
-    console.log(`${req.body.req_type}[ username: ${req.body.username}, pass: ${req.body.password} ]`);
     const request_finish_code = await authentication_functions[req.body.req_type](req);
     res.send(JSON.stringify({ code: request_finish_code }));
 });

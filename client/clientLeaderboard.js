@@ -52,8 +52,6 @@ async function updateLeaderboard(filter)
 
     const result = await response.json();
 
-    console.log(result.rankings);
-
     for (let i = notches; i < result.rankings.length; i++) {
         leaderboard.appendChild(createNotch());
     }
@@ -82,8 +80,8 @@ async function updateLeaderboard(filter)
 document.addEventListener('DOMContentLoaded', async () => {
     await updateLeaderboard("user_filter");
 
-    const buttons = document.getElementsByClassName("filter")
-    for (const button of buttons) {
+    const filterButtons = document.getElementsByClassName("filter")
+    for (const button of filterButtons) {
         button.addEventListener("click", async () => {
             await updateLeaderboard(button.id);
         });
