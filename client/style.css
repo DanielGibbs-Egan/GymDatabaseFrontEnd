@@ -2,8 +2,6 @@ body {
 	background-color: #353535;
 	width: 500px;
 	height: 100vh;
-	margin-top: auto;
-	margin-bottom: auto;
 	margin-left: auto;
 	margin-right: auto;
 	display: flex;
@@ -15,7 +13,10 @@ img {
 	align-self: center;
 }
 img.logo {
-	width: 50%;
+	position: absolute;
+	margin-top: -70vh;
+	align-self: center;
+	width: 20vh;
 }
 #textbox-icon {
 	width: 2.8vh;
@@ -23,12 +24,16 @@ img.logo {
 
 /* Leaderboard */
 #leaderboard {
+	position: absolute;
+	margin-top: 0;
+	align-self: center;
+
 	border: solid;
 	border-width: 0;
 	border-bottom-width: 2px;
 	border-color: #000000;
 	background-color: #111111;
-	height: 45%;
+	height: 50vh;
 	align-self: center;
 	margin: 2vh;
 	width: 38vh;
@@ -105,12 +110,17 @@ textarea.username, textarea.password {
 }
 
 #menubar {
+	/* appearance */
 	background-color: #222222;
-	border-radius: 3vh;
-	align-self: center;
-	width: 30vh;
-	display: flex;
+	border-radius: 30%;
+	/* location */
+	position: absolute;
+	margin-top: 65vh;
 	height: 10vh;
+	width: 30vh;
+	align-self: center;
+	/* children */
+	display: flex;
 }
 
 button.menu {
@@ -122,8 +132,6 @@ button.menu {
 	align-self: center;
 	aspect-ratio: 1 / 1;
 	border-radius: 30%;
-	margin-right: 0.2vh;
-	margin-left: 0.2vh;
 	height: 100%;
 	background-size: 100%;
 	background-position: center;
