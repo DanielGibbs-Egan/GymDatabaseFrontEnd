@@ -1,7 +1,7 @@
 // Check if the user is logged in
 window.addEventListener('pageshow', () => {
     if (!localStorage.getItem("username")) {
-        window.location.replace("Default.html");
+        window.location.replace("index.html");
     }
 });
 
@@ -10,7 +10,7 @@ function logout() {
     localStorage.removeItem("username");
     localStorage.removeItem("password");
 
-    window.location.replace("Default.html");
+    window.location.replace("index.html");
 }
 
 document.addEventListener('DOMContentLoaded', () => {

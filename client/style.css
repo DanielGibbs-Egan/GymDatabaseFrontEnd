@@ -126,15 +126,15 @@ textarea.username, textarea.password {
 	border-radius: 3vh;
 	/* size */
 	height: 10vh;
-	width: 32vh;
+	width: 43vh;
 	/* location */
 	position: absolute;
 	margin-top: 65vh;
 	align-self: center;
 	/* children */
 	display: grid;
-	grid-auto-rows: 0;
-	align-content: center;
+	gap: 1vh;
+	grid-template-areas: 'a b c d';
 }
 
 button.menu {
@@ -158,37 +158,44 @@ button.menu {
 		height: 5vh;
 	}
 
-	button.menu#user {
-		background-size: 50%;
-		background-image: url("../icons/UserIcon.svg");
-		place-self: center right;
-	}
 
 	button.menu#crown {
 		background-size: 65%;
-		background-image: url("../icons/CrownIcon.svg");
-		place-self: center left;
+		background-image: url("./icons/CrownIcon.svg");
+		grid-area: a;
+	}
+
+	button.menu#stats {
+		background-size: 65%;
+		background-image: url("./icons/BuildingIcon.svg");
+		grid-area: b;
 	}
 
 	button.menu#weight {
 		background-size: 90%;
-		background-image: url("../icons/WeightIcon.svg");
-		place-self: center;
+		background-image: url("./icons/WeightIcon.svg");
+		grid-area: c;
+	}
+
+	button.menu#user {
+		background-size: 50%;
+		background-image: url("./icons/UserIcon.svg");
+		grid-area: d;
 	}
 
 	button.menu#user:active {
 		background-size: 45%;
-		background-image: url("../icons/UserIcon.svg");
+		background-image: url("./icons/UserIcon.svg");
 	}
 
 	button.menu#crown:active {
 		background-size: 55%;
-		background-image: url("../icons/CrownIcon.svg");
+		background-image: url("./icons/CrownIcon.svg");
 	}
 
 	button.menu#weight:active {
 		background-size: 80%;
-		background-image: url("../icons/WeightIcon.svg");
+		background-image: url("./icons/WeightIcon.svg");
 	}
 
 	button.menu:hover {
@@ -237,17 +244,17 @@ button.menu {
 
 	button.menu#gym_filter {
 		background-size: 65%;
-		background-image: url("../icons/BuildingIcon.svg");
+		background-image: url("./icons/BuildingIcon.svg");
 	}
 
 	button.menu#user_filter {
 		background-size: 65%;
-		background-image: url("../icons/UsersIcon.svg");
+		background-image: url("./icons/UsersIcon.svg");
 	}
 
 	button.menu#personal_filter {
 		background-size: 50%;
-		background-image: url("../icons/UserIcon.svg");
+		background-image: url("./icons/UserIcon.svg");
 	}
 
 	button.menu.selected.filter:hover {
