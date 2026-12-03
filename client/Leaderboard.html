@@ -1,25 +1,59 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-	<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Gym App | Leaderboard</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-	<img class="logo" src="../icons/BasicIcon.svg" />
-	<div id="leaderboard">
-		<div id="filterbar">
-			<button class="menu filter" id="gym_filter"></button>
-			<button class="menu filter" id="user_filter"></button>
-			<button class="menu filter" id="personal_filter"></button>
-		</div>
-		<div id="list"></div>
-	</div>
-	<div id="menubar">
-		<button class="menu selected" id="crown"></button>
-		<button class="menu pagelink" id="weight" href="Homescreen.html"></button>
-		<button class="menu pagelink" id="user" href="Userscreen.html"></button>
-	</div>
-	<script src="clientLeaderboard.js"></script>
-	<script src="clientMenubar.js"></script>
+    <img class="logo" src="../icons/BasicIcon.svg" alt="Gym App Logo">
+
+    <!-- Leaderboard -->
+    <div id="leaderboard">
+
+        <div class="leaderboard-heading">
+            <h2>Leaderboard</h2>
+            <p>Compare users, gyms, and personal rankings.</p>
+        </div>
+
+        <!-- Ranking Filters -->
+        <div id="filterbar">
+            <button class="menu filter" id="gym_filter"
+                    title="Gym Rankings"></button>
+
+            <button class="menu filter" id="user_filter"
+                    title="User Rankings"></button>
+
+            <button class="menu filter" id="personal_filter"
+                    title="Personal Rankings"></button>
+        </div>
+
+        <!-- Column Labels -->
+        <div class="leaderboard-labels">
+            <span>Name</span>
+            <span>Score</span>
+        </div>
+
+        <!-- Ranking Results -->
+        <div id="list"></div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div id="menubar">
+        <button class="menu selected" id="crown"
+                title="Leaderboard"></button>
+
+        <button class="menu pagelink" id="weight"
+                href="Homescreen.html" title="Home"></button>
+
+        <button class="menu pagelink" id="user"
+                href="Userscreen.html" title="Profile"></button>
+    </div>
+
+    <script src="clientLeaderboard.js"></script>
+    <script src="clientMenubar.js"></script>
 </body>
 
 </html>

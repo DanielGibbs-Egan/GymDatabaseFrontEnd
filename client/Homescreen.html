@@ -1,17 +1,73 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-	<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Gym App | Home</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-	<img class="logo" src="../icons/BasicIcon.svg" />
-	<div id="menubar">
-		<button class="menu pagelink" id="crown" href="Leaderboard.html"></button>
-		<button class="menu selected" id="weight"></button>
-		<button class="menu pagelink" id="user" href="Userscreen.html"></button>
-	</div>
-	<script src="main.js"></script>
-	<script src="clientMenubar.js"></script>
+    <img class="logo" src="../icons/BasicIcon.svg" />
+
+    <div class="home-content">
+        <h1>Welcome to Gym App</h1>
+        <p>Track your progress. Compete with others.</p>
+
+        <!-- Community Statistics -->
+        <div class="home-card">
+            <h2>Community Statistics</h2>
+
+            <div class="stats-grid">
+
+                <div class="stat">
+                    <h2 id="total-users">--</h2>
+                    <p>Registered Users</p>
+                </div>
+
+                <div class="stat">
+                    <h2 id="total-gyms">--</h2>
+                    <p>Participating Gyms</p>
+                </div>
+
+                <div class="stat">
+                    <h2 id="total-points">--</h2>
+                    <p>Total Points</p>
+                </div>
+
+                <div class="stat">
+                    <h2 id="average-score">--</h2>
+                    <p>Average Score</p>
+                </div>
+
+            </div>
+
+            <!-- Highest Score -->
+            <div class="stat highest-score">
+                <h2 id="highest-score">--</h2>
+                <p>Highest Individual Score</p>
+            </div>
+
+            <a class="home-button" href="Leaderboard.html">
+                View Rankings
+            </a>
+        </div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div id="menubar">
+        <button class="menu pagelink" id="crown"
+                href="Leaderboard.html"></button>
+
+        <button class="menu selected" id="weight"></button>
+
+        <button class="menu pagelink" id="user"
+                href="Userscreen.html"></button>
+    </div>
+
+    <script src="main.js"></script>
+    <script src="clientMenubar.js"></script>
+    <script src="clientHome.js"></script>
 </body>
 
 </html>

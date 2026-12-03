@@ -1,9 +1,8 @@
+/* Notch Functions */
 
-/* notch functions */
+let notches = 0;
 
-var notches = 0;
 function createNotch() {
-
     const notch = document.createElement('div');
     notch.id = 'rank_entry';
     notch.classList.add("notch");
@@ -21,6 +20,7 @@ function createNotch() {
 
     return notch;
 }
+
 function updateNotch(notch, usernameT, scoreT) {
     const username = notch.childNodes[0];
     const score = notch.childNodes[1];
@@ -33,72 +33,110 @@ function dropNotch(notch) {
     notch.remove();
 }
 
-/* leaderboard functions */
+/* Leaderboard Functions */
 
-async function updateLeaderboard(filter)
-{
+async function updateLeaderboard(filter) {
     const leaderboard = document.getElementById("list");
 
-    let username = "";
-    if (typeof (Storage) != "undefined") {
-        username = localStorage.getItem("username", username);
+    const username = localStorage.getItem("username") || "";
+
+    try {
+        const response = await fetch("http://localhost:3000/rankings", {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                filter_type: filter,
+                username: username
+            })
+        });
+
+        const result = await response.json();
+
+        // Check for server errors
+        if (!response.ok) {
+            alert(result.error || "Unable to load rankings.");
+            return false;
+        }
+
+        // Create additional notches if needed
+        for (let i = notches; i < result.rankings.length; i++) {
+            leaderboard.appendChild(createNotch());
+        }
+
+        const notchList = leaderboard.getElementsByClassName("notch");
+
+        // Update existing notches
+        for (let ranking = 0; ranking < result.rankings.length; ranking++) {
+            const notch = notchList[ranking];
+
+            updateNotch(
+                notch,
+                result.rankings[ranking].Name,
+                result.rankings[ranking].TotalScore
+            );
+        }
+
+        // Remove unnecessary notches
+        while (notchList.length > result.rankings.length) {
+            dropNotch(notchList[notchList.length - 1]);
+        }
+
+        notches = result.rankings.length;
+
+        return true;
+
+    } catch (error) {
+        console.error("Leaderboard error:", error);
+        alert("Unable to load leaderboard.");
+        return false;
     }
-
-    const response = await fetch("http://localhost:3000/rankings", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: `{"filter_type": "${filter}", "username": "${username}"}`
-    });
-
-    const result = await response.json();
-
-    for (let i = notches; i < result.rankings.length; i++) {
-        leaderboard.appendChild(createNotch());
-    }
-    
-    const notchList = leaderboard.getElementsByClassName("notch");
-
-    for (ranking = 0; ranking < result.rankings.length; ranking++) {
-        const notch = notchList[ranking];
-        updateNotch(
-            notch,
-            result.rankings[ranking].Name,
-            result.rankings[ranking].TotalScore
-        );
-
-    }
-
-    for (ranking; ranking < notches; ranking++) {
-        const notch = notchList[result.rankings.length];
-        dropNotch(notch);
-    }
-
-    notches = result.rankings.length;
 }
 
-// check if the html is loaded
+/* Filter Buttons */
+
 document.addEventListener('DOMContentLoaded', async () => {
 
-    updateLeaderboard("user_filter");
-
     let current = document.getElementById("user_filter");
+    const filterButtons = document.getElementsByClassName("filter");
+
     current.classList.add("selected");
 
-    const filterButtons = document.getElementsByClassName("filter")
+    // Load initial rankings
+    for (const button of filterButtons) {
+        button.disabled = true;
+    }
+
+    await updateLeaderboard("user_filter");
+
+    for (const button of filterButtons) {
+        button.disabled = button === current;
+    }
+
+    // Handle filter changes
     for (const button of filterButtons) {
         button.addEventListener("click", async () => {
 
             if (button.disabled) return;
 
-            updateLeaderboard(button.id);
+            // Disable filters while loading
+            for (const filter of filterButtons) {
+                filter.disabled = true;
+            }
 
-            current.classList.remove("selected");
-            current.disabled = false;
+            const success = await updateLeaderboard(button.id);
 
-            current = button;
+            if (success) {
+                current.classList.remove("selected");
 
-            current.classList.add("selected");
-            button.disabled = true;
+                current = button;
+
+                current.classList.add("selected");
+            }
+
+            // Enable all filters except the selected one
+            for (const filter of filterButtons) {
+                filter.disabled = filter === current;
+            }
         });
     }
 });

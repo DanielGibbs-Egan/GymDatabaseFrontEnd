@@ -15,57 +15,59 @@ let connection = await mysql.createConnection({
     database: "application"
 });
 
+// Get a user from the DB
 async function get_userdata(username) {
-    const [users, info] = await connection.query(`
+    const [users] = await connection.query(`
         SELECT * FROM USER
         WHERE Name = ?;
     `, [username]);
+
     return users;
 }
 
+// Insert a new user
 async function register_user(username, password) {
-    const [users, info] = await connection.query(`
-        INSERT 
-        INTO 
-        USER    (Name, Password)
-        VALUES  (?, ?);
+    await connection.query(`
+        INSERT INTO USER (Name, Password)
+        VALUES (?, ?);
     `, [username, password]);
-    return;
 }
 
+// Sign up / Login
 const authentication_functions = {
+
     signup: async (req) => {
         const [user] = await get_userdata(req.body.username);
 
         if (user != undefined)
-            return 2; // 2: user exists
+            return 2; // User already exists
 
-        await connection.query(`
-            INSERT 
-            INTO 
-            USER    (Name, Password)
-            VALUES  (?, ?);
-        `, [req.body.username, req.body.password]);
-          
-        return 0;
+        await register_user(
+            req.body.username,
+            req.body.password
+        );
+
+        return 0; // Success
     },
+
     login: async (req) => {
         const [user] = await get_userdata(req.body.username);
 
         if (user == undefined)
-            return 2; // 2: user doesn't exist
+            return 2; // User doesn't exist
 
-        if (req.body.password != user.Password)
-            return 3; // 3: password is incorrect
+        if (req.body.password !== user.Password)
+            return 3; // Incorrect password
 
-        return 0;
+        return 0; // Success
     }
-}; 
+};
 
+// Rank user/gym/personal by total score
 const ranking_functions = {
     user_filter: async (req) => {
 
-        const [rankings, info] = await connection.query(`
+        const [rankings] = await connection.query(`
         SELECT Name, SUM(Score) as TotalScore
         FROM RANKING as R
         JOIN  
@@ -81,7 +83,7 @@ const ranking_functions = {
     },
     gym_filter: async (req) => {
 
-        const [rankings, info] = await connection.query(`
+        const [rankings] = await connection.query(`
         SELECT Name, SUM(Score) as TotalScore
         FROM RANKING as R
         JOIN  
@@ -97,7 +99,7 @@ const ranking_functions = {
     },
     personal_filter: async (req) => {
 
-        const [rankings, info] = await connection.query(`
+        const [rankings] = await connection.query(`
         SELECT Name, Score as TotalScore
         FROM RANKING as R
         JOIN  
@@ -118,16 +120,85 @@ const ranking_functions = {
     }
 };
 
-/* Client Event Listeners */
+// Community Statistics
+app.get('/statistics', async (req, res) => {
 
-app.put('/rankings', async (req, res) => {
-    const rankings = await ranking_functions[req.body.filter_type](req);
-    res.send(JSON.stringify({ "rankings": rankings }));
+    try {
+        const [statistics] = await connection.query(`
+            SELECT
+                (SELECT COUNT(*) FROM USER) AS TotalUsers,
+                (SELECT COUNT(*) FROM GYM) AS TotalGyms,
+                SUM(Score) AS TotalPoints,
+                AVG(Score) AS AverageScore,
+                MAX(Score) AS HighestScore
+            FROM RANKING;
+        `);
+
+        res.json(statistics[0]);
+
+    } catch (error) {
+        console.error("Statistics error:", error);
+
+        res.status(500).json({
+            error: "Unable to retrieve statistics."
+        });
+    }
 });
 
+/* Client Event Listeners */
+
+// Leaderboard Rankings
+app.put('/rankings', async (req, res) => {
+    try {
+        const filter = req.body.filter_type;
+        if (!Object.hasOwn(ranking_functions, filter)) {
+            return res.status(400).json({
+                error: "Invalid ranking filter."
+            });
+        }
+        const rankings = await ranking_functions[filter](req);
+        res.json({ rankings: rankings });
+    } catch (error) {
+        console.error("Ranking error:", error);
+        res.status(500).json({
+            error: "Unable to retrieve rankings."
+        });
+    }
+});
+
+// User Authentication
 app.put('/authentication', async (req, res) => {
-    const request_finish_code = await authentication_functions[req.body.req_type](req);
-    res.send(JSON.stringify({ code: request_finish_code }));
+
+    try {
+        const requestType = req.body.req_type;
+
+        if (!Object.hasOwn(authentication_functions, requestType)) {
+            return res.status(400).json({
+                code: 1,
+                error: "Invalid authentication request."
+            });
+        }
+
+        if (!req.body.username || !req.body.password) {
+            return res.status(400).json({
+                code: 1,
+                error: "Username and password are required."
+            });
+        }
+
+        const request_finish_code =
+            await authentication_functions[requestType](req);
+
+        res.json({ code: request_finish_code });
+
+    } catch (error) {
+        console.error("Authentication error:", error);
+
+        res.status(500).json({
+            code: 1,
+            error: "Authentication failed."
+        });
+    }
 });
 
 app.listen(port, () => {

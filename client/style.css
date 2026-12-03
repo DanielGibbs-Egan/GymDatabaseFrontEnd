@@ -289,3 +289,218 @@ button.menu {
 		button.rounded.leave {
 			border-color: #444444;
 		}
+
+/* Home Screen */
+
+.home-content {
+    width: 38vh;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    color: white;
+}
+
+.home-content h1 {
+    font-size: 28px;
+    margin-bottom: 10px;
+}
+
+.home-content p {
+    font-size: 14px;
+    color: #BBBBBB;
+    line-height: 1.5;
+}
+
+/* Home Screen Card */
+
+.home-card {
+    background-color: #222222;
+    border: 1px solid #444444;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 25px;
+}
+
+.home-card h2 {
+    font-size: 20px;
+    margin-top: 0;
+}
+
+/* Home Screen Button */
+
+.home-button {
+    display: block;
+    background-color: #7C1717;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 20px;
+}
+
+.home-button:hover {
+    background-color: #971313;
+}
+
+.home-button:active {
+    background-color: #720D0D;
+}
+
+/* Leaderboard Improvements */
+
+.leaderboard-heading {
+    background-color: #222222;
+    color: white;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 12px;
+}
+
+.leaderboard-heading h2 {
+    font-size: 22px;
+    margin: 0;
+}
+
+.leaderboard-heading p {
+    color: #BBBBBB;
+    font-size: 12px;
+    margin: 8px 0 0;
+}
+
+.leaderboard-labels {
+    display: flex;
+    justify-content: space-between;
+    background-color: #7C1717;
+    color: white;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 10px 5%;
+}
+
+#leaderboard {
+    display: flex;
+    flex-direction: column;
+}
+
+#list {
+    flex: 1;
+    min-height: 0;
+}
+
+#filterbar {
+    flex-shrink: 0;
+    justify-content: space-evenly;
+}
+
+.notch:hover {
+    background-color: #2B2B2B;
+}
+
+/* Login Screen */
+
+.login-card {
+    width: 38vh;
+    background-color: #222222;
+    border: 1px solid #444444;
+    border-radius: 12px;
+    padding: 25px;
+    color: white;
+    text-align: center;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.login-card h1 {
+    font-size: 28px;
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.login-card p {
+    color: #BBBBBB;
+    font-size: 14px;
+}
+
+/* Login Input Fields */
+
+.login-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.login-field input {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #444444;
+    border-radius: 8px;
+    background-color: #353535;
+    color: white;
+    font-size: 16px;
+}
+
+.login-field input:focus {
+    outline: none;
+    border-color: #971313;
+}
+
+/* Login Button */
+
+.login-card .login-button {
+    width: 100%;
+    margin: 25px 0 10px;
+    padding: 12px;
+    aspect-ratio: auto;
+    border-radius: 8px;
+    background-color: #7C1717;
+    font-size: 18px;
+}
+
+.login-card .login-button:hover {
+    background-color: #971313;
+}
+
+/* Signup Link */
+
+.login-card a {
+    color: #E57373;
+    text-decoration: none;
+}
+
+.login-card a:hover {
+    text-decoration: underline;
+}
+
+/* Community Statistics */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.stat {
+    background-color: #353535;
+    border-radius: 8px;
+    padding: 12px;
+    text-align: center;
+}
+
+.stat h2 {
+    color: #E57373;
+    font-size: 24px;
+    margin: 0;
+}
+
+.stat p {
+    color: #BBBBBB;
+    font-size: 12px;
+    margin: 8px 0 0;
+}
+
+.highest-score {
+    margin-top: 10px;
+}

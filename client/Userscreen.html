@@ -1,17 +1,40 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-	<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Gym App | Profile</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-	<img class="logo" src="../icons/BasicIcon.svg" />
-	<div id="menubar">
-		<button class="menu pagelink" id="crown" href="Leaderboard.html"></button>
-		<button class="menu pagelink" id="weight" href="Homescreen.html"></button>
-		<button class="menu selected" id="user"></button>
-	</div>
-	<script src="main.js"></script>
-	<script src="clientMenubar.js"></script>
+    <img class="logo" src="../icons/BasicIcon.svg" />
+
+    <!-- User Profile -->
+    <div class="login-card">
+        <h1>My Profile</h1>
+        <p>Currently logged in as</p>
+
+        <h2 id="display-username"></h2>
+
+        <button class="rounded login-button" id="logout">
+            Log Out
+        </button>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div id="menubar">
+        <button class="menu pagelink" id="crown"
+                href="Leaderboard.html"></button>
+
+        <button class="menu pagelink" id="weight"
+                href="Homescreen.html"></button>
+
+        <button class="menu selected" id="user"></button>
+    </div>
+
+    <script src="main.js"></script>
+    <script src="clientMenubar.js"></script>
 </body>
 
 </html>

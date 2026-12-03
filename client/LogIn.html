@@ -1,29 +1,47 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-	<link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>Gym App | Login</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-	<img class="logo" src="../icons/BasicIcon.svg" />
+    <img class="logo" src="../icons/BasicIcon.svg" alt="Gym App Logo">
 
-	<!--USERNAME FIELD-->
-	<div style="align-self: center; margin-right: 3vh">
-		<img id="textbox-icon" src="../icons/UserIcon.svg" style="margin-right: .2vh" />
-		<textarea id="username" class="username" maxlength="16" spellcheck="false" placeholder="Username"></textarea>
-	</div>
+    <div class="login-card">
 
-	<!--PASSWORD FIELD-->
-	<div style="align-self: center; margin-right: 3vh">
-		<img id="textbox-icon" src="../icons/LockIcon.svg" style="margin-right: .2vh" />
-		<textarea id="password" class="password" maxlength="16" spellcheck="false" placeholder="Password"></textarea>
-	</div>
+        <!-- Login Heading -->
+        <h1>Welcome Back</h1>
+        <p>Log in to your account.</p>
 
+        <!-- Username Field -->
+        <div class="login-field">
+            <img id="textbox-icon" src="../icons/UserIcon.svg" />
+            <input type="text" id="username" class="username"
+                   maxlength="16" placeholder="Username">
+        </div>
 
-	<!--LOG-IN BUTTON-->
-	<button class="rounded" href="Homescreen.html">Log-In</button>
+        <!-- Password Field -->
+        <div class="login-field">
+            <img id="textbox-icon" src="../icons/LockIcon.svg" />
+            <input type="password" id="password" class="password"
+                   maxlength="16" placeholder="Password">
+        </div>
 
-	<!--<script src="main.js"></script>-->
-	<script src="clientLogin.js"></script>
+        <!-- Login Button -->
+        <button class="rounded login-button">Log-In</button>
+
+        <!-- Signup Link -->
+        <p>
+            Don't have an account?
+            <a href="SignUp.html">Sign Up</a>
+        </p>
+
+    </div>
+
+    <script src="clientLogin.js"></script>
 </body>
 
 </html>
