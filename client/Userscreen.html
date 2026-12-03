@@ -7,19 +7,41 @@
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body>
-    <img class="logo" src="../icons/BasicIcon.svg" />
+<body class="profile-page">
+    <img class="logo" src="../icons/BasicIcon.svg" alt="Gym App Logo">
 
     <!-- User Profile -->
     <div class="login-card">
+
         <h1>My Profile</h1>
         <p>Currently logged in as</p>
 
         <h2 id="display-username"></h2>
 
+        <!-- Update Username -->
+        <div class="login-field">
+            <input type="text" id="new-username"
+                   maxlength="16" placeholder="New Username">
+        </div>
+
+        <button class="rounded login-button" id="update-user">
+            Update Username
+        </button>
+
+        <!-- Logout -->
         <button class="rounded login-button" id="logout">
             Log Out
         </button>
+
+        <!-- Delete Account -->
+        <hr>
+
+        <button class="rounded login-button" id="delete-user">
+            Delete Account
+        </button>
+
+        <p>Deleting your account is permanent.</p>
+
     </div>
 
     <!-- Navigation Bar -->

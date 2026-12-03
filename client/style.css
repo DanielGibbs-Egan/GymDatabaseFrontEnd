@@ -504,3 +504,95 @@ button.menu {
 .highest-score {
     margin-top: 10px;
 }
+
+/* Home Screen Layout Fix */
+
+body.home-page {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 25px;
+    gap: 20px;
+}
+
+.home-page img.logo {
+    position: static;
+    margin: 0;
+    width: 110px;
+}
+
+.home-page .home-content {
+    width: 100%;
+    max-width: 400px;
+}
+
+.home-page #menubar {
+    position: static;
+    margin: 0;
+    flex-shrink: 0;
+}
+
+.home-page .home-card {
+    margin-top: 20px;
+}
+
+/* Profile Page */
+
+body.profile-page {
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    padding: 25px;
+    gap: 20px;
+}
+
+.profile-page img.logo {
+    position: static;
+    margin: 0;
+    width: 110px;
+}
+
+.profile-page #menubar {
+    position: static;
+    margin: 0;
+}
+
+/* Logout Button */
+
+#logout {
+    background-color: #353535;
+    border: 1px solid #555555;
+}
+
+#logout:hover {
+    background-color: #444444;
+}
+
+/* Delete Account Button */
+
+#delete-user {
+    background-color: transparent;
+    border: 1px solid #E57373;
+    color: #E57373;
+}
+
+#delete-user:hover {
+    background-color: #7C1717;
+    color: white;
+}
+
+.profile-page hr {
+    border: none;
+    border-top: 1px solid #444444;
+    margin-top: 20px;
+}

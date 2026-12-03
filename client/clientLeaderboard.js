@@ -34,10 +34,8 @@ function dropNotch(notch) {
 }
 
 /* Leaderboard Functions */
-
 async function updateLeaderboard(filter) {
     const leaderboard = document.getElementById("list");
-
     const username = localStorage.getItem("username") || "";
 
     try {

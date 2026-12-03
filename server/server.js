@@ -8,10 +8,10 @@ app.use(express.json());
 
 const port = 3000;
 
-let connection = await mysql.createConnection({
+const connection = mysql.createPool({
     host: "localhost",
-    user: "Daniel",
-    password: "MySQLServerPassword67!",
+    user: "root",
+    password: "1029",
     database: "application"
 });
 
@@ -81,6 +81,7 @@ const ranking_functions = {
         return rankings;
 
     },
+
     gym_filter: async (req) => {
 
         const [rankings] = await connection.query(`
@@ -97,6 +98,7 @@ const ranking_functions = {
         return rankings;
 
     },
+
     personal_filter: async (req) => {
 
         const [rankings] = await connection.query(`
@@ -120,32 +122,20 @@ const ranking_functions = {
     }
 };
 
-// Community Statistics
+// Community Stats
 app.get('/statistics', async (req, res) => {
+    const [statistics] = await connection.query(`
+        SELECT
+            (SELECT COUNT(*) FROM USER) AS TotalUsers,
+            (SELECT COUNT(*) FROM GYM) AS TotalGyms,
+            SUM(Score) AS TotalPoints,
+            AVG(Score) AS AverageScore,
+            MAX(Score) AS HighestScore
+        FROM RANKING;
+    `);
 
-    try {
-        const [statistics] = await connection.query(`
-            SELECT
-                (SELECT COUNT(*) FROM USER) AS TotalUsers,
-                (SELECT COUNT(*) FROM GYM) AS TotalGyms,
-                SUM(Score) AS TotalPoints,
-                AVG(Score) AS AverageScore,
-                MAX(Score) AS HighestScore
-            FROM RANKING;
-        `);
-
-        res.json(statistics[0]);
-
-    } catch (error) {
-        console.error("Statistics error:", error);
-
-        res.status(500).json({
-            error: "Unable to retrieve statistics."
-        });
-    }
+    res.json(statistics[0]);
 });
-
-/* Client Event Listeners */
 
 // Leaderboard Rankings
 app.put('/rankings', async (req, res) => {
@@ -168,7 +158,6 @@ app.put('/rankings', async (req, res) => {
 
 // User Authentication
 app.put('/authentication', async (req, res) => {
-
     try {
         const requestType = req.body.req_type;
 
@@ -178,7 +167,6 @@ app.put('/authentication', async (req, res) => {
                 error: "Invalid authentication request."
             });
         }
-
         if (!req.body.username || !req.body.password) {
             return res.status(400).json({
                 code: 1,
@@ -193,13 +181,135 @@ app.put('/authentication', async (req, res) => {
 
     } catch (error) {
         console.error("Authentication error:", error);
-
         res.status(500).json({
             code: 1,
             error: "Authentication failed."
         });
     }
 });
+
+// Update a users name
+app.put('/profile', async (req, res) => {
+    try {
+        const { username, password, newUsername } = req.body;
+
+        // Validate the new username
+        if (typeof newUsername !== "string" ||
+            !newUsername.trim() || newUsername.length > 16) {
+
+            return res.status(400).json({
+                error: "Invalid username."
+            });
+        }
+
+        // Verify the current user
+        const [user] = await get_userdata(username);
+
+        if (!user || user.Password !== password) {
+            return res.status(401).json({
+                error: "Invalid credentials."
+            });
+        }
+
+        // Check if the new username already exists
+        const [existingUser] = await get_userdata(newUsername);
+
+        if (existingUser) {
+            return res.status(400).json({
+                error: "Username already exists."
+            });
+        }
+
+        // Update the user's name
+        const [result] = await connection.query(`
+            UPDATE USER
+            SET Name = ?
+            WHERE UserID = ?;
+        `, [newUsername, user.UserID]);
+
+        if (result.affectedRows === 0) {
+            return res.status(404).json({
+                error: "User not found."
+            });
+        }
+
+        res.json({ code: 0 });
+
+    } catch (error) {
+        console.error("Update error:", error.code);
+
+        res.status(500).json({
+            error: "Unable to update username."
+        });
+    }
+});
+
+// Delete a user account
+app.delete('/profile', async (req, res) => {
+
+    let db;
+
+    try {
+        const { username, password } = req.body;
+
+        db = await connection.getConnection();
+
+        await db.beginTransaction();
+
+        // Verify and lock the user record
+        const [users] = await db.query(`
+            SELECT UserID, Password
+            FROM USER
+            WHERE Name = ?
+            FOR UPDATE;
+        `, [username]);
+
+        const user = users[0];
+
+        if (!user || user.Password !== password) {
+
+            await db.rollback();
+
+            return res.status(401).json({
+                error: "Invalid credentials."
+            });
+        }
+
+        // Delete the user ranking records
+        await db.query(`
+            DELETE FROM RANKING
+            WHERE UserID = ?;
+        `, [user.UserID]);
+
+        // Delete the user account
+        await db.query(`
+            DELETE FROM USER
+            WHERE UserID = ?;
+        `, [user.UserID]);
+
+        await db.commit();
+
+        res.json({ code: 0 });
+
+    } catch (error) {
+
+        if (db) {
+            await db.rollback();
+        }
+
+        console.error("Delete error:", error.code);
+
+        res.status(500).json({
+            error: "Unable to delete account."
+        });
+
+    } finally {
+        if (db) {
+            db.release();
+        }
+    }
+});
+
 
 app.listen(port, () => {
     console.log(`Gym App listening on port ${port}`);
