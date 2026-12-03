@@ -126,13 +126,15 @@ textarea.username, textarea.password {
 	border-radius: 3vh;
 	/* size */
 	height: 10vh;
-	width: 30vh;
+	width: 32vh;
 	/* location */
 	position: absolute;
 	margin-top: 65vh;
 	align-self: center;
 	/* children */
-	display: flex;
+	display: grid;
+	grid-auto-rows: 0;
+	align-content: center;
 }
 
 button.menu {
@@ -145,28 +147,34 @@ button.menu {
 	background-position: center;
 	background-repeat: no-repeat;
 	/* size */
-	border-width: 0vh;
+	border-style: none;
 	aspect-ratio: 1 / 1;
-	height: 100%;
+	height: 10vh;
 	/* location */
 	display: flex;
-	align-self: center;
 }
 
-button.menu#user {
-	background-size: 50%;
-	background-image: url("../icons/UserIcon.svg");
-}
+	button.menu.filter {
+		height: 5vh;
+	}
 
-button.menu#crown {
-	background-size: 65%;
-	background-image: url("../icons/CrownIcon.svg");
-}
+	button.menu#user {
+		background-size: 50%;
+		background-image: url("../icons/UserIcon.svg");
+		place-self: center right;
+	}
 
-button.menu#weight {
-	background-size: 90%;
-	background-image: url("../icons/WeightIcon.svg");
-}
+	button.menu#crown {
+		background-size: 65%;
+		background-image: url("../icons/CrownIcon.svg");
+		place-self: center left;
+	}
+
+	button.menu#weight {
+		background-size: 90%;
+		background-image: url("../icons/WeightIcon.svg");
+		place-self: center;
+	}
 
 	button.menu#user:active {
 		background-size: 45%;
@@ -183,79 +191,101 @@ button.menu#weight {
 		background-image: url("../icons/WeightIcon.svg");
 	}
 
-button.menu:hover {
-	background-color: #333333;
-}
-button.menu:active {
-	background-color: #111111;
-	border-width: 0.3vh;
-}
-
-button.menu.selected {
-	height: 110%;
-	background-color: #7C1717;
-}
-	button.menu.selected:hover {
-		background-color: #971313;
+	button.menu:hover {
+		background-color: #2B2B2B;
 	}
-button.menu.selected:active {
-	background-color: #720d0d;
-}
-button.menu.selected.filter {
-	height: 100%;
-	background-color: #171717;
-}
-button.menu.filter {
-	border-radius: 1.5vh 2vh;
-}
 
-button.menu#gym_filter {
-	background-size: 65%;
-	background-image: url("../icons/BuildingIcon.svg");
-}
+	button.menu:active {
+		background-color: #111111;
+		border-style: solid;
+		border-width: 0.3vh;
+	}
 
-button.menu#user_filter {
-	background-size: 65%;
-	background-image: url("../icons/UsersIcon.svg");
-}
+	button.menu.selected {
+		outline-style: solid;
+		outline-offset: -1px;
+		outline-width: 1vh;
+		outline-color: #7C1717;
+		background-color: #7C1717;
+		border-color: #720d0d;
+	}
 
-button.menu#personal_filter {
-	background-size: 50%;
-	background-image: url("../icons/UserIcon.svg");
-}
-button.menu.selected.filter:hover {
-	background-color: #111111;
-}
+		button.menu.selected:hover {
+			outline-style: solid;
+			outline-width: 1vh;
+			outline-color: #971313;
+			background-color: #971313;
+		}
 
-button.menu.selected.filter:active {
-	background-color: #111111;
-}
+		button.menu.selected:active {
+			outline-style: solid;
+			outline-width: 1vh;
+			outline-color: #720d0d;
+			background-color: #720d0d;
+		}
 
-button.rounded {
-	/* appearance */
-	border: none;
-	border-radius: 4vh;
-	box-shadow: none;
-	background-color: #555555;
-	color: #FFFFFF;
-	font-size: 180%;
-	font-family: Arial, Helvetica, sans-serif;
-	font-weight: bold;
-	/* size */
-	width: 40%;
-	aspect-ratio: 5 / 2;
-	/* location */
-	margin-left: 30%;
-	margin-top: 5%;
-}
-button.rounded:hover {
-	border: solid;
-	border-color: #555555;
-	background-color: #444444;
-}
-button.rounded.press {
-	border-color: #333333;
-}
-button.rounded.leave {
-	border-color: #444444;
-}
+		button.menu.selected.filter {
+			border-color: #222222;
+			outline-width: 0vh;
+			height: 100%;
+			background-color: #171717;
+		}
+
+	button.menu.filter {
+		border-radius: 1.5vh 2vh;
+	}
+
+	button.menu#gym_filter {
+		background-size: 65%;
+		background-image: url("../icons/BuildingIcon.svg");
+	}
+
+	button.menu#user_filter {
+		background-size: 65%;
+		background-image: url("../icons/UsersIcon.svg");
+	}
+
+	button.menu#personal_filter {
+		background-size: 50%;
+		background-image: url("../icons/UserIcon.svg");
+	}
+
+	button.menu.selected.filter:hover {
+		background-color: #111111;
+	}
+
+	button.menu.selected.filter:active {
+		background-color: #111111;
+	}
+
+	button.rounded {
+		/* appearance */
+		border: none;
+		border-radius: 4vh;
+		box-shadow: none;
+		background-color: #555555;
+		color: #FFFFFF;
+		font-size: 180%;
+		font-family: Arial, Helvetica, sans-serif;
+		font-weight: bold;
+		/* size */
+		width: 40%;
+		aspect-ratio: 5 / 2;
+		/* location */
+		margin-left: 30%;
+		margin-top: 5%;
+	}
+
+		button.rounded:hover {
+			border: solid;
+			border-color: #555555;
+			background-color: #444444;
+		}
+
+		button.rounded.press {
+			border-color: #333333;
+		}
+
+		button.rounded.leave {
+			border-color: #444444;
+		}
