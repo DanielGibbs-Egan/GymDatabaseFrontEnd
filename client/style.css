@@ -604,8 +604,121 @@ body.profile-page {
     color: white;
 }
 
+/* Additional leaderboard filters and report results */
+#report-filters {
+    display: flex;
+    flex-shrink: 0;
+    gap: 6px;
+    padding: 8px;
+    background-color: #222222;
+}
+
+#report-filters button.report-filter {
+    flex: 1;
+    min-width: 0;
+    height: auto;
+    aspect-ratio: auto;
+    padding: 10px 6px;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+#report-filters button.report-filter.selected {
+    background-color: #7C1717;
+}
+
+#rank_entry {
+    height: auto;
+    min-height: 5vh;
+    box-sizing: border-box;
+    padding: 10px;
+    gap: 10px;
+}
+
+#rank_entry > * {
+    height: auto;
+    font-size: 14px;
+}
+
+#rank_entry > #username {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+#rank_entry > #score {
+    width: auto;
+    flex-shrink: 0;
+}
+
+.ranking-message {
+    padding: 16px;
+    color: #BBBBBB;
+    text-align: center;
+}
+
+/* Profile workout history */
+#workout-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.workout-entry {
+    padding: 12px;
+    margin-top: 10px;
+    border-radius: 8px;
+    background-color: #353535;
+    text-align: left;
+}
+
+.workout-entry p {
+    margin: 6px 0 0;
+}
+
 .profile-page hr {
     border: none;
     border-top: 1px solid #444444;
     margin-top: 20px;
+}
+
+/* Record workout form */
+#record-workout-form {
+    margin-bottom: 24px;
+    text-align: left;
+}
+
+#workout-fields {
+    display: grid;
+    gap: 12px;
+    border: 0;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+}
+
+#workout-fields label {
+    display: grid;
+    gap: 6px;
+    font-size: 14px;
+}
+
+#workout-fields input,
+#workout-fields select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid #555555;
+    border-radius: 8px;
+    background: #353535;
+    color: white;
+    font: inherit;
+}
+
+#workout-fields :disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
