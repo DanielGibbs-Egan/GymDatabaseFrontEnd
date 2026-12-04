@@ -3,6 +3,9 @@ import cors from 'cors';
 import mysql from 'mysql2/promise';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { loadEnvFile } from 'node:process';
+
+loadEnvFile('./.env');
 
 const app = express();
 app.use(cors());
@@ -18,8 +21,8 @@ const port = process.env.port || 3000;
 
 const connection = mysql.createPool({
     host: "localhost",
-    user: "root",
-    password: "1029",
+    user: process.env.username,
+    password: process.env.password,
     database: "application"
 });
 
