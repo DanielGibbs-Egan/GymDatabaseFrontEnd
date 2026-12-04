@@ -50,7 +50,7 @@ async function register_user(username, password) {
 
     let a = Math.floor(Math.random() * 10) + 1;
     let b = Math.floor(Math.random() * 9) + 1;
-    if (b > a) b++;
+    if (b >= a) b++;
 
     let UserID = UserIDs[0].UserID;
 
