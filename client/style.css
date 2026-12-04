@@ -27,17 +27,16 @@ img.logo {
 /* Leaderboard */
 #leaderboard {
 	/* appearance */
-	border-radius: 1.5vh;
+	border-radius: 12px;
 	border: solid;
 	border-width: 0;
-	border-bottom-width: 2px;
-	border-color: #000000;
+	border: 1px solid #444444;
 	/* size */
-	height: 50vh;
-	width: 38vh;
+	height: 60vh;
+	width: 40vh;
 	/* location */
 	position: absolute;
-	margin-top: 0;
+	margin-top: 11vh;
 	align-self: center;
 	/* children */
 	overflow: clip;
@@ -129,8 +128,7 @@ textarea.username, textarea.password {
 	width: 43vh;
 	/* location */
 	position: absolute;
-	margin-top: 65vh;
-	align-self: center;
+	margin-top: 75vh;
 	/* children */
 	display: grid;
 	gap: 1vh;
@@ -510,6 +508,27 @@ button.rounded {
     margin-top: 10px;
 }
 
+/* Leaderboard Page Layout */
+
+body.leaderboard-page {
+	width: 100%;
+	height: auto;
+	min-height: 100vh;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	box-sizing: border-box;
+	padding: 25px;
+	gap: 20px;
+}
+
+.leaderboard-page img.logo {
+	position: static;
+	margin: 0;
+	width: 110px;
+}
+
 /* Home Screen Layout Fix */
 
 body.home-page {
@@ -536,12 +555,6 @@ body.home-page {
     max-width: 400px;
 }
 
-.home-page #menubar {
-    position: static;
-    margin: 0;
-    flex-shrink: 0;
-}
-
 .home-page .home-card {
     margin-top: 20px;
 }
@@ -565,11 +578,6 @@ body.profile-page {
     position: static;
     margin: 0;
     width: 110px;
-}
-
-.profile-page #menubar {
-    position: static;
-    margin: 0;
 }
 
 /* Logout Button */
