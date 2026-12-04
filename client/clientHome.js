@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     try {
 
-        const response = await fetch("http://localhost:3000/statistics");
+        const response = await fetch("/statistics");
 
         if (!response.ok) {
             throw new Error("Unable to retrieve statistics");

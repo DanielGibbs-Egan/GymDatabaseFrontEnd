@@ -39,7 +39,7 @@ async function updateLeaderboard(filter) {
     const username = localStorage.getItem("username") || "";
 
     try {
-        const response = await fetch("http://localhost:3000/rankings", {
+        const response = await fetch("/rankings", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

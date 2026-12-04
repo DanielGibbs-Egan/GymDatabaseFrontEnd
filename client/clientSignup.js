@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.log("Passwords do not match!");
             return;
         }
-        const response = await fetch("http://localhost:3000/authentication", {
+        const response = await fetch("/authentication", {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: `{"req_type": "signup", "username": "${usernames[0].value}", "password": "${passwords[0].value}"}`
