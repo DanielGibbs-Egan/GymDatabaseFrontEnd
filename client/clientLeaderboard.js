@@ -35,57 +35,81 @@ function dropNotch(notch) {
 
 /* Leaderboard Functions */
 async function updateLeaderboard(filter) {
-    const leaderboard = document.getElementById("list");
-    const username = localStorage.getItem("username") || "";
+    const leaderboard = document.getElementById('list');
+    const username = localStorage.getItem('username') || '';
 
     try {
-        const response = await fetch("http://localhost:3000/rankings", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                filter_type: filter,
-                username: username
-            })
-        });
+        let response;
+
+        if (filter === 'member_scores') {
+            response = await fetch(
+                'http://localhost:3000/gyms/member-scores'
+            );
+        } else if (filter === 'above_average') {
+            response = await fetch(
+                'http://localhost:3000/rankings/above-average'
+            );
+        } else {
+            response = await fetch('http://localhost:3000/rankings', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ filter_type: filter, username })
+            });
+        }
 
         const result = await response.json();
 
-        // Check for server errors
         if (!response.ok) {
-            alert(result.error || "Unable to load rankings.");
-            return false;
+            throw new Error(result.error || 'Unable to load rankings.');
         }
 
-        // Create additional notches if needed
-        for (let i = notches; i < result.rankings.length; i++) {
-            leaderboard.appendChild(createNotch());
+        let rows;
+        let nameLabel;
+
+        if (filter === 'member_scores') {
+            nameLabel = 'Gym / Members';
+            rows = result.gyms.map(gym => ({
+                name: `${gym.GymName} (${gym.TotalMembers} members)`,
+                score: gym.TotalScore
+            }));
+        } else if (filter === 'above_average') {
+            nameLabel = 'User / Gym';
+            rows = result.rankings.map(ranking => ({
+                name: `${ranking.UserName} — ${ranking.GymName}`,
+                score: ranking.Score
+            }));
+        } else {
+            nameLabel = filter === 'user_filter' ? 'User' : 'Gym';
+            rows = result.rankings.map(ranking => ({
+                name: ranking.Name,
+                score: ranking.TotalScore
+            }));
         }
 
-        const notchList = leaderboard.getElementsByClassName("notch");
+        document.querySelector(
+            '.leaderboard-labels span'
+        ).textContent = nameLabel;
 
-        // Update existing notches
-        for (let ranking = 0; ranking < result.rankings.length; ranking++) {
-            const notch = notchList[ranking];
+        leaderboard.replaceChildren();
+        notches = 0;
 
-            updateNotch(
-                notch,
-                result.rankings[ranking].Name,
-                result.rankings[ranking].TotalScore
-            );
+        if (rows.length === 0) {
+            const message = document.createElement('p');
+            message.className = 'ranking-message';
+            message.textContent = 'No matching results.';
+            leaderboard.appendChild(message);
+        } else {
+            for (const row of rows) {
+                const notch = createNotch();
+                updateNotch(notch, row.name, row.score);
+                leaderboard.appendChild(notch);
+            }
         }
-
-        // Remove unnecessary notches
-        while (notchList.length > result.rankings.length) {
-            dropNotch(notchList[notchList.length - 1]);
-        }
-
-        notches = result.rankings.length;
 
         return true;
-
     } catch (error) {
-        console.error("Leaderboard error:", error);
-        alert("Unable to load leaderboard.");
+        console.error('Leaderboard error:', error);
+        alert(error.message);
         return false;
     }
 }

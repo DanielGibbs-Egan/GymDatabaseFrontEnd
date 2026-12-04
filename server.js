@@ -71,6 +71,109 @@ const authentication_functions = {
     }
 };
 
+// List the authenticated user's recorded workouts
+app.post('/workouts', async (req, res) => {
+    try {
+        const { username, password } = req.body ?? {};
+
+        if (typeof username !== 'string' ||
+            typeof password !== 'string' ||
+            !username.trim() || !password) {
+            return res.status(400).json({
+                error: "Username and password are required."
+            });
+        }
+
+        const [user] = await get_userdata(username);
+
+        if (!user || user.Password !== password) {
+            return res.status(401).json({ error: "Invalid credentials." });
+        }
+
+        const [workouts] = await connection.query(`
+            SELECT
+                W.WorkoutID,
+                U.UserID,
+                U.Name as UserName,
+                G.GymID,
+                G.Name as GymName,
+                DATE_FORMAT(W.Date, '%Y-%m-%d') as WorkoutDate,
+                W.Duration
+            FROM WORKOUT as W
+            JOIN USER AS U
+                ON U.UserID = W.UserID
+            LEFT JOIN GYM as G
+                ON G.GymID = W.GymID
+            WHERE W.UserID = ?
+            ORDER BY W.Date DESC, W.WorkoutID DESC;
+            `, [user.UserID]);
+
+        res.json({workouts});
+    } catch (error) {
+        console.error("Workout query error :(", error);
+        res.status(500).json({
+            error: "Unable to retrieve workouts!"
+        });
+    }
+});
+
+// List gyms with at least two members and their total score
+app.get('/gyms/member-scores', async (req, res) => {
+    try {
+        const [gyms] = await connection.query(`
+            SELECT
+                G.GymID,
+                G.Name AS GymName,
+                COUNT(M.UserID) AS TotalMembers,
+                COALESCE(SUM(R.Score), 0) AS TotalScore
+            FROM GYM AS G
+            JOIN MEMBERSHIP AS M ON M.GymID = G.GymID
+            LEFT JOIN RANKING AS R
+                ON R.UserID = M.UserID AND R.GymID = M.GymID
+            GROUP BY G.GymID, G.Name
+            HAVING COUNT(M.UserID) >= 2
+            ORDER BY TotalScore DESC, G.GymID;
+            `);
+
+        res.json({ gyms });
+    } catch (error) {
+        console.error("Gym member score query error:", error);
+        res.status(500).json({
+            error: "Unable to retrieve gym member scores."
+        });
+    }
+});
+
+// List users whose scores exceed their gym's average
+app.get('/rankings/above-average', async (req, res) => {
+    try {
+        const [rankings] = await connection.query(`
+            SELECT
+                U.UserID,
+                U.Name AS UserName,
+                G.GymID,
+                G.Name AS GymName,
+                R.Score
+            FROM RANKING AS R
+            JOIN USER AS U ON U.UserID = R.UserID
+            JOIN GYM AS G ON G.GymID = R.GymID
+            WHERE R.Score > (
+                SELECT AVG(R2.Score)
+                FROM RANKING AS R2
+                WHERE R2.GymID = R.GymID
+            )
+            ORDER BY G.Name, R.Score DESC, U.UserID;
+            `);
+
+        res.json({ rankings });
+    } catch (error) {
+        console.error("Above average ranking query error!", error);
+        res.status(500).json({
+            error: "Unable to retrieve above average rankings."
+        });
+    }
+});
+
 // Rank user/gym/personal by total score
 const ranking_functions = {
     user_filter: async (req) => {
@@ -78,7 +181,7 @@ const ranking_functions = {
         const [rankings] = await connection.query(`
         SELECT Name, SUM(Score) as TotalScore
         FROM RANKING as R
-        JOIN  
+        JOIN
         USER as U
         ON U.UserID = R.UserID
         GROUP BY R.UserID
@@ -95,7 +198,7 @@ const ranking_functions = {
         const [rankings] = await connection.query(`
         SELECT Name, SUM(Score) as TotalScore
         FROM RANKING as R
-        JOIN  
+        JOIN
         GYM as G
         ON G.GymID = R.GymID
         GROUP BY R.GymID
@@ -112,11 +215,11 @@ const ranking_functions = {
         const [rankings] = await connection.query(`
         SELECT Name, Score as TotalScore
         FROM RANKING as R
-        JOIN  
+        JOIN
         GYM as G
         ON G.GymID = R.GymID
         WHERE EXISTS (
-            SELECT 1 
+            SELECT 1
             FROM USER as U
             WHERE U.Name = ?
             AND U.UserID = R.UserID
@@ -327,3 +430,7 @@ app.listen(port, () => {
 process.on("exit", () => {
     connection.end();
 });
+
+// Add workout recording without changing the existing routes.
+import { registerWorkoutRoutes } from './workoutRoutes.js';
+registerWorkoutRoutes(app, connection, get_userdata);
