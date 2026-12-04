@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Read credentials when submitting, including after a username change.
     async function request(endpoint, values = {}) {
-        const response = await fetch(`http://localhost:3000${endpoint}`, {
+        const response = await fetch(`${endpoint}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

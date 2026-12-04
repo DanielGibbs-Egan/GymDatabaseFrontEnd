@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gym App | Profile</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="profile-page">
+    <img class="logo" src="./icons/BasicIcon.svg" alt="Gym App Logo">
+
+    <!-- User Profile -->
+    <div class="login-card">
+
+        <section aria-labelledby="workouts-heading">
+            <form id="record-workout-form">
+                <h2>Record Workout</h2>
+                <fieldset id="workout-fields" disabled>
+                    <label>Gym<select name="gymId" required></select></label>
+                    <label>Exercise<select name="exerciseId" required></select></label>
+                    <label>Date<input name="workoutDate" type="date" required></label>
+                    <label>Duration (minutes)<input name="durationMinutes" type="number"
+                        min="1" max="1440" step="1" required></label>
+                    <label>Sets<input name="sets" type="number"
+                        min="1" max="1000" step="1" required></label>
+                    <label>Reps<input name="reps" type="number"
+                        min="1" max="1000" step="1" required></label>
+                    <label><span id="workout-unit-label">Unit value</span>
+                        <input name="unitValue" type="number"
+                            min="0" max="999.99" step="0.01" required></label>
+                    <button type="submit" class="rounded login-button">Save Workout</button>
+                </fieldset>
+                <p id="record-workout-status" role="status" aria-live="polite"></p>
+                <button type="button" id="retry-workout-options" hidden>Retry loading choices</button>
+            </form>
+
+            <h2 id="workouts-heading">My Workouts</h2>
+            <p id="workout-status" role="status"></p>
+            <div id="workout-list"></div>
+        </section>
+
+    </div>
+
+    <!-- Navigation Bar -->
+    <div id="menubar">
+        <button class="menu pagelink" id="crown"
+                href="Leaderboard.html"></button>
+
+        <button class="menu pagelink" id="stats"
+                href="Homescreen.html" title="Home"></button>
+
+        <button class="menu selected" id="weight"></button>
+
+        <button class="menu pagelink" id="user"
+                href="Userscreen.html"></button>
+    </div>
+
+    <script src="main.js"></script>
+    <script src="clientMenubar.js"></script>
+    <script src="clientWorkouts.js"></script>
+    <script src="clientRecordWorkout.js"></script>
+</body>
+
+</html>

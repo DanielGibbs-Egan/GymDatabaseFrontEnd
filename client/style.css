@@ -35,8 +35,7 @@ img.logo {
 	height: 60vh;
 	width: 40vh;
 	/* location */
-	position: absolute;
-	margin-top: 11vh;
+	position: relative;
 	align-self: center;
 	/* children */
 	overflow: clip;
@@ -127,11 +126,11 @@ textarea.username, textarea.password {
 	height: 10vh;
 	width: 43vh;
 	/* location */
-	position: absolute;
-	margin-top: 75vh;
+	position: relative;
 	/* children */
 	display: grid;
 	gap: 1vh;
+	place-self: center end;
 	grid-template-areas: 'a b c d';
 }
 
