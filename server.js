@@ -36,9 +36,37 @@ async function get_userdata(username) {
 // Insert a new user
 async function register_user(username, password) {
     await connection.query(`
-        INSERT INTO USER (Name, Password)
-        VALUES (?, ?);
+        INSERT INTO USER (Name, Email, Password)
+        VALUES (?, 'placeholder', ?);
     `, [username, password]);
+
+    const [UserIDs] =await connection.query(`
+        SELECT UserID FROM USER 
+        WHERE Name = ? 
+        AND Email = 'placeholder' 
+        AND Password = ?;
+    `, [username, password]);
+
+
+    let a = Math.floor(Math.random() * 10) + 1;
+    let b = Math.floor(Math.random() * 9) + 1;
+    if (b > a) b++;
+
+    let UserID = UserIDs[0].UserID;
+
+    await connection.query(`
+        INSERT INTO MEMBERSHIP
+        VALUES 
+        (?, ?, DATE(NOW())),
+        (?, ?, DATE(NOW()));
+    `, [UserID, a, UserID, b]);
+
+    await connection.query(`
+        INSERT INTO RANKING
+        VALUES 
+        (?, ?, 0),
+        (?, ?, 0);
+    `, [UserID, a, UserID, b]);
 }
 
 // Sign up / Login
@@ -390,6 +418,29 @@ app.delete('/profile', async (req, res) => {
         // Delete the user ranking records
         await db.query(`
             DELETE FROM RANKING
+            WHERE UserID = ?;
+        `, [user.UserID]);
+
+        // Delete the user membership records
+        await db.query(`
+            DELETE FROM MEMBERSHIP
+            WHERE UserID = ?;
+        `, [user.UserID]);
+
+        // Delete the user ranking records
+        await db.query(`
+            DELETE FROM WORKOUT_EXERCISE as WE
+            WHERE EXISTS (
+                SELECT 1 
+                FROM WORKOUT as W
+                WHERE WE.WorkoutID = W.WorkoutID 
+                AND UserID = ?
+            );
+        `, [user.UserID]);
+
+        // Delete the user workout records
+        await db.query(`
+            DELETE FROM WORKOUT
             WHERE UserID = ?;
         `, [user.UserID]);
 
